@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>어르신용 쉬운 스도쿠</title>
+<meta name="description" content="4x4와 6x6으로 즐기는 어르신용 쉬운 스도쿠">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔢</text></svg>">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--c:#4a4ac2;--c2:#e3e4ff;--ink:#17325c;--good:#1e7d46;--bad:#b3261e}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:var(--ink);font-size:20px;background:linear-gradient(160deg,#e3e4ff,#fffdf5 55%,#e3e4ff)}
+.wrap{min-height:100dvh;max-width:560px;margin:0 auto;padding:14px 16px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{font-weight:900;font-size:clamp(26px,7vw,36px);letter-spacing:-.02em}
+.logo span{color:var(--c)}
+.iconbtn{border:0;background:#fff;border-radius:999px;width:56px;height:56px;min-height:56px;font-size:26px;box-shadow:0 4px 14px #17325c22;cursor:pointer;flex:none}
+.card{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;background:#ffffffee;border:3px solid #fff;border-radius:28px;box-shadow:0 18px 40px #17325c26;padding:20px 16px;margin:12px 0;min-height:0}
+.emoji{font-size:clamp(56px,16vw,84px);line-height:1;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+h1{font-size:clamp(38px,10.5vw,56px);margin:10px 0 8px;letter-spacing:-.03em;line-height:1.15}
+.sub{font-size:clamp(20px,5.5vw,26px);color:#334e73;line-height:1.55;margin:0 0 16px;font-weight:700}
+.best{display:inline-block;background:var(--c2);color:var(--ink);font-weight:900;font-size:clamp(20px,5vw,24px);border-radius:999px;padding:12px 20px;margin-bottom:16px;line-height:1.4}
+.bigbtn{border:0;border-radius:22px;background:var(--c);color:#fff;font-size:clamp(28px,8vw,36px);font-weight:900;padding:20px;min-height:72px;box-shadow:0 8px 0 #17325c33;cursor:pointer;width:100%}
+.bigbtn:active{transform:translateY(4px);box-shadow:0 4px 0 #17325c33}
+.how{margin:16px 0 0;color:#334e73;font-size:clamp(20px,5vw,22px);font-weight:800;line-height:1.6}
+.choiceRow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+.choice{border:4px solid #c9cbf0;border-radius:20px;background:#fff;color:var(--ink);font-size:clamp(26px,7vw,34px);font-weight:900;min-height:76px;padding:14px 6px;cursor:pointer}
+.choice.on{border-color:var(--c);background:#eef0ff;box-shadow:0 0 0 3px #a8abff}
+.choice small{display:block;font-size:20px;color:#5a6f8f;margin-top:2px}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.stat{background:#fff;border-radius:16px;padding:8px 4px;box-shadow:0 4px 14px #17325c1a;text-align:center}
+.stat b{display:block;font-size:clamp(26px,7.5vw,36px);line-height:1.1}
+.stat small{color:#3d5678;font-size:20px;font-weight:900}
+.prompt{font-size:clamp(24px,6.5vw,32px);font-weight:900;line-height:1.35;margin:2px 0 12px}
+.prompt .hl{color:var(--c)}
+.board{display:grid;gap:0;margin:0 auto 14px;width:min(100%,420px);border:5px solid var(--ink);border-radius:14px;overflow:hidden;background:#fff}
+.cell{border:1px solid #b9c4d8;background:#fff;color:var(--ink);font-size:clamp(30px,9vw,44px);font-weight:900;aspect-ratio:1/1;min-height:56px;padding:0;cursor:pointer;line-height:1}
+.board.size4 .cell{font-size:clamp(38px,12vw,56px);min-height:64px}
+.cell.given{background:#eef0ff;color:#23236e;cursor:default}
+.cell.user{color:#0b5fa5;background:#f2faff}
+.cell.hint{color:#0d6b38;background:#e6f7ec}
+.cell.wrong{color:var(--bad);background:#ffe9e7}
+.cell.peer{background:#fff6d9}
+.cell.given.peer{background:#e6e2ff}
+.cell.selected{box-shadow:inset 0 0 0 5px #ff9f1a;background:#fff0d6!important}
+.cell.boxR{border-right:4px solid var(--ink)}
+.cell.boxB{border-bottom:4px solid var(--ink)}
+.feedback{min-height:60px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(24px,6.5vw,32px);font-weight:900;line-height:1.3;padding:4px 2px}
+.feedback.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.8)}55%{transform:scale(1.08)}100%{transform:scale(1)}}
+.pad{display:grid;gap:10px;margin-top:4px}
+.pad.n4{grid-template-columns:repeat(4,1fr)}
+.pad.n6{grid-template-columns:repeat(6,1fr)}
+.padbtn{border:4px solid #c9cbf0;border-radius:20px;background:#fff;color:var(--ink);font-size:clamp(32px,9vw,44px);font-weight:900;min-height:72px;padding:10px 0;cursor:pointer;box-shadow:0 5px 0 #17325c26}
+.padbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #17325c26;background:#eef0ff}
+.tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.toolbtn{border:4px solid #c9cbf0;border-radius:20px;background:#fff;color:var(--ink);font-size:clamp(24px,6.5vw,30px);font-weight:900;min-height:68px;padding:12px 4px;cursor:pointer}
+.toolbtn:active{background:#eef0ff}
+.stars{font-size:56px;letter-spacing:6px}
+.resultscore{font-size:clamp(44px,13vw,68px);font-weight:900;color:var(--c);margin:6px 0;line-height:1.1}
+.stamp{display:inline-block;border:5px solid var(--c);color:var(--c);border-radius:16px;font-size:clamp(24px,6.5vw,32px);font-weight:900;padding:8px 20px;transform:rotate(-4deg);margin:8px 0;background:#eef0ff}
+footer{text-align:center;font-size:20px;line-height:1.45;color:#3d5678;font-weight:700;padding:2px 4px 0}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg)}}
+@media(max-height:760px){.emoji{font-size:48px}.how{display:none}h1{font-size:38px}.sub{font-size:20px}.board{width:min(100%,340px)}.padbtn{min-height:64px}.feedback{min-height:52px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">쉬운 <span>스도쿠</span></div><button class="iconbtn" id="soundBtn" aria-label="소리 켜기 끄기">🔊</button></header>
+
+<section class="card" id="home">
+<div><div class="emoji">🔢</div><h1>어르신용<br>쉬운 스도쿠</h1>
+<p class="sub">가로·세로·네모 칸마다<br>숫자가 겹치지 않게 채워 보세요!</p>
+<div><span class="best" id="bestHome">오늘 0판 완성 · 별 없음</span></div>
+<p class="sub" style="margin-bottom:10px">크기를 골라 주세요</p>
+<div class="choiceRow">
+<button class="choice on" id="size4">4 × 4<small>숫자 1~4 · 아주 쉬워요</small></button>
+<button class="choice" id="size6">6 × 6<small>숫자 1~6 · 조금 도전!</small></button>
+</div>
+<button class="bigbtn" id="startBtn">▶ 시작하기</button>
+<p class="how">빈칸을 누르고 아래 큰 숫자 버튼을 누르면 돼요.<br>막히면 힌트 버튼이 한 칸을 채워 줘요.</p></div>
+</section>
+
+<section class="card hidden" id="game" style="justify-content:flex-start">
+<div class="stats">
+<div class="stat"><small>남은 칸</small><b id="remain">0</b></div>
+<div class="stat"><small>힌트 쓴 수</small><b id="hints">0</b></div>
+<div class="stat"><small>실수</small><b id="mistakes">0</b></div>
+</div>
+<div class="prompt" id="prompt">빈칸을 눌러 주세요</div>
+<div class="board size4" id="board"></div>
+<div class="feedback" id="feedback"></div>
+<div class="pad n4" id="pad"></div>
+<div class="tools">
+<button class="toolbtn" id="eraseBtn">🧽 지우기</button>
+<button class="toolbtn" id="hintBtn">💡 힌트</button>
+<button class="toolbtn" id="newBtn">↻ 새 퍼즐</button>
+</div>
+</section>
+
+<section class="card hidden" id="result">
+<div><div class="stars" id="stars">⭐⭐⭐</div><h1>🎉 완성하셨어요!</h1>
+<div><span class="stamp">참 잘했어요 도장 🏅</span></div>
+<div class="resultscore" id="finalScore">스도쿠 완성!</div>
+<p class="sub" id="resultSub"></p>
+<button class="bigbtn" id="againBtn">↻ 새 퍼즐 하기</button>
+<button class="toolbtn" id="homeBtn" style="width:100%;margin-top:12px">처음으로</button></div>
+</section>
+<footer>본 앱은 즐거운 여가·두뇌 활동용이며 의료·진단·치료 목적이 아닙니다.</footer>
+</div>
+<div class="confetti" id="confetti"></div>
+<script>
+/*PURE-START*/
+/* 4x4는 2x2 네모 칸, 6x6은 가로 3칸·세로 2칸 네모 칸을 씁니다. */
+function boxSize(n){return n===4?{br:2,bc:2}:{br:2,bc:3}}
+function shuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=r[i];r[i]=r[j];r[j]=t}return r}
+function makeSolution(n){
+  const bs=boxSize(n),br=bs.br,bc=bs.bc;
+  let grid=[];
+  for(let r=0;r<n;r++){grid.push([]);for(let c=0;c<n;c++)grid[r].push(((r%br)*bc+Math.floor(r/br)+c)%n+1)}
+  const digits=shuffle(Array.from({length:n},(_,i)=>i+1));
+  grid=grid.map(row=>row.map(v=>digits[v-1]));
+  function shuffledLines(size,band){
+    let order=[];
+    const bands=shuffle(Array.from({length:size/band},(_,i)=>i));
+    bands.forEach(b=>{shuffle(Array.from({length:band},(_,i)=>i)).forEach(i=>order.push(b*band+i))});
+    return order;
+  }
+  const rows=shuffledLines(n,br),cols=shuffledLines(n,bc);
+  grid=rows.map(r=>cols.map(c=>grid[r][c]));
+  if(n===4&&Math.random()<.5)grid=grid[0].map((_,c)=>grid.map(row=>row[c])); /* 전치 */
+  return grid;
+}
+function countSolutions(grid,n,cap){
+  const bs=boxSize(n),br=bs.br,bc=bs.bc;
+  const g=grid.map(row=>row.slice());let count=0;
+  function ok(r,c,v){
+    for(let i=0;i<n;i++)if(g[r][i]===v||g[i][c]===v)return false;
+    const r0=Math.floor(r/br)*br,c0=Math.floor(c/bc)*bc;
+    for(let i=0;i<br;i++)for(let j=0;j<bc;j++)if(g[r0+i][c0+j]===v)return false;
+    return true;
+  }
+  (function dfs(){
+    if(count>=cap)return;
+    let brBest=-1,bcBest=-1,bestOpts=null;
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(g[r][c]===0){
+      const opts=[];for(let v=1;v<=n;v++)if(ok(r,c,v))opts.push(v);
+      if(opts.length===0)return;
+      if(!bestOpts||opts.length<bestOpts.length){brBest=r;bcBest=c;bestOpts=opts;if(opts.length===1)break}
+    }
+    if(brBest<0){count++;return}
+    for(const v of bestOpts){g[brBest][bcBest]=v;dfs();g[brBest][bcBest]=0;if(count>=cap)return}
+  })();
+  return count;
+}
+function isValidSolution(grid,n){
+  const want=Array.from({length:n},(_,i)=>i+1).join(",");
+  const bs=boxSize(n),br=bs.br,bc=bs.bc;
+  for(let r=0;r<n;r++)if(grid[r].slice().sort((a,b)=>a-b).join(",")!==want)return false;
+  for(let c=0;c<n;c++){const col=[];for(let r=0;r<n;r++)col.push(grid[r][c]);
+    if(col.sort((a,b)=>a-b).join(",")!==want)return false}
+  for(let r0=0;r0<n;r0+=br)for(let c0=0;c0<n;c0+=bc){const box=[];
+    for(let i=0;i<br;i++)for(let j=0;j<bc;j++)box.push(grid[r0+i][c0+j]);
+    if(box.sort((a,b)=>a-b).join(",")!==want)return false}
+  return true;
+}
+/* 답이 딱 하나만 나오도록 확인하면서 빈칸을 만듭니다. */
+function makePuzzle(n){
+  const targetEmpty=n===4?7:14;
+  let best=null;
+  for(let attempt=0;attempt<12;attempt++){
+    const solution=makeSolution(n);
+    const puzzle=solution.map(row=>row.slice());
+    const cells=shuffle(Array.from({length:n*n},(_,i)=>i));
+    let empty=0;
+    for(const idx of cells){
+      if(empty>=targetEmpty)break;
+      const r=Math.floor(idx/n),c=idx%n,saved=puzzle[r][c];
+      puzzle[r][c]=0;
+      if(countSolutions(puzzle,n,2)===1)empty++;
+      else puzzle[r][c]=saved;
+    }
+    if(!best||empty>best.empty)best={puzzle:puzzle,solution:solution,empty:empty};
+    if(empty>=targetEmpty)break;
+  }
+  return best;
+}
+function starsFor(hints,mistakes){const bad=hints+mistakes;return bad<=1?3:(bad<=5?2:1)}
+/*PURE-END*/
+const KEY="easy-sudoku-record";
+let size=4,puzzle=null,solution=null,board=[],given=[],hinted=[],selected=-1,hints=0,mistakes=0,done=false,sound=true,audio=null;
+const $=id=>document.getElementById(id);
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function loadRec(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function showBest(){const r=loadRec();const today=r.todayDate===todayStr()?r.todayCount||0:0;
+  $("bestHome").textContent="오늘 "+today+"판 완성 · 모두 "+(r.total||0)+"판"+(r.bestStars?" · 별 "+"⭐".repeat(r.bestStars):"")}
+showBest();
+function beep(f,d,type,v){if(!sound)return;d=d||.15;type=type||"sine";v=v||.15;
+  try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);
+  o.start();o.stop(audio.currentTime+d)}catch(e){}}
+function chime(){[784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.4,"triangle",.2),i*110))}
+function gentle(){beep(392,.3,"sine",.1);setTimeout(()=>beep(330,.35,"sine",.09),160)}
+$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"🔊":"🔇";if(sound)beep(880)};
+function setSize(n){size=n;$("size4").classList.toggle("on",n===4);$("size6").classList.toggle("on",n===6);beep(660,.1,"triangle",.12)}
+$("size4").onclick=()=>setSize(4);
+$("size6").onclick=()=>setSize(6);
+function say(msg){const fb=$("feedback");fb.textContent=msg;fb.classList.remove("pop");void fb.offsetWidth;fb.classList.add("pop")}
+function start(){
+  const made=makePuzzle(size);puzzle=made.puzzle;solution=made.solution;
+  board=puzzle.map(row=>row.slice());
+  given=puzzle.map(row=>row.map(v=>v!==0));
+  hinted=puzzle.map(row=>row.map(()=>false));
+  selected=-1;hints=0;mistakes=0;done=false;
+  $("home").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");
+  $("prompt").innerHTML=size+" × "+size+" 스도쿠예요. <span class=\"hl\">빈칸</span>을 눌러 주세요";
+  $("feedback").textContent="";
+  buildPad();render();beep(880,.15,"triangle",.18);
+}
+function buildPad(){
+  const pad=$("pad");pad.className="pad n"+size;pad.innerHTML="";
+  for(let v=1;v<=size;v++){
+    const b=document.createElement("button");b.className="padbtn";b.textContent=v;
+    b.onclick=()=>enter(v);pad.appendChild(b);
+  }
+}
+function render(){
+  const bs=boxSize(size);
+  const el=$("board");el.className="board size"+size;
+  el.style.gridTemplateColumns="repeat("+size+",1fr)";el.innerHTML="";
+  let remain=0;
+  for(let r=0;r<size;r++)for(let c=0;c<size;c++){
+    const idx=r*size+c,v=board[r][c];
+    if(v===0||v!==solution[r][c])remain++;
+    const b=document.createElement("button");
+    b.className="cell";
+    if(given[r][c])b.classList.add("given");
+    else if(hinted[r][c])b.classList.add("hint");
+    else if(v!==0)b.classList.add(v===solution[r][c]?"user":"wrong");
+    if(selected>=0){
+      const sr=Math.floor(selected/size),sc=selected%size;
+      if(idx===selected)b.classList.add("selected");
+      else if(r===sr||c===sc||(Math.floor(r/bs.br)===Math.floor(sr/bs.br)&&Math.floor(c/bs.bc)===Math.floor(sc/bs.bc)))b.classList.add("peer");
+    }
+    if((c+1)%bs.bc===0&&c<size-1)b.classList.add("boxR");
+    if((r+1)%bs.br===0&&r<size-1)b.classList.add("boxB");
+    b.textContent=v===0?"":v;
+    b.setAttribute("aria-label",(r+1)+"줄 "+(c+1)+"칸"+(v?" 숫자 "+v:" 빈칸"));
+    b.onclick=()=>selectCell(r,c);
+    el.appendChild(b);
+  }
+  $("remain").textContent=remain;$("hints").textContent=hints;$("mistakes").textContent=mistakes;
+}
+function selectCell(r,c){
+  if(done)return;
+  if(given[r][c]){say("이 칸은 처음부터 있던 숫자예요. 빈칸을 눌러 주세요.");beep(520,.12,"triangle",.1);return}
+  selected=r*size+c;beep(700,.08,"triangle",.1);render();
+}
+function enter(v){
+  if(done)return;
+  if(selected<0){say("먼저 채울 빈칸을 눌러 주세요.");gentle();return}
+  const r=Math.floor(selected/size),c=selected%size;
+  if(given[r][c]||hinted[r][c]){say("이 칸은 바꿀 수 없어요. 다른 빈칸을 눌러 주세요.");return}
+  board[r][c]=v;
+  if(v===solution[r][c]){
+    const praises=["좋아요! 잘 채우셨어요! ⭐","정확해요! 참 잘하셨어요! ⭐","멋져요! 한 칸 완성! ⭐"];
+    say(praises[Math.floor(Math.random()*praises.length)]);chime();
+    render();checkDone();
+  }else{
+    mistakes++;
+    say("괜찮아요. 이 숫자는 여기가 아니에요. 지우고 다시 생각해 보세요.");
+    gentle();render();
+  }
+}
+$("eraseBtn").onclick=()=>{
+  if(done)return;
+  if(selected<0){say("먼저 지울 칸을 눌러 주세요.");return}
+  const r=Math.floor(selected/size),c=selected%size;
+  if(given[r][c]||hinted[r][c]){say("이 칸은 지울 수 없어요.");return}
+  board[r][c]=0;say("지웠어요. 천천히 다시 채워 보세요.");beep(520,.12,"triangle",.1);render();
+};
+$("hintBtn").onclick=()=>{
+  if(done)return;
+  let target=null;
+  if(selected>=0){const r=Math.floor(selected/size),c=selected%size;
+    if(!given[r][c]&&!hinted[r][c]&&board[r][c]!==solution[r][c])target=[r,c]}
+  if(!target){
+    const empties=[];
+    for(let r=0;r<size;r++)for(let c=0;c<size;c++)
+      if(!given[r][c]&&board[r][c]!==solution[r][c])empties.push([r,c]);
+    if(!empties.length)return;
+    target=empties[Math.floor(Math.random()*empties.length)];
+  }
+  const r=target[0],c=target[1];
+  board[r][c]=solution[r][c];hinted[r][c]=true;selected=r*size+c;hints++;
+  say("힌트예요! 이 칸은 "+solution[r][c]+"이에요. 잘하셨어요! ⭐");chime();
+  render();checkDone();
+};
+$("newBtn").onclick=()=>{say("새 퍼즐을 준비했어요!");start()};
+function checkDone(){
+  for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(board[r][c]!==solution[r][c])return;
+  done=true;selected=-1;render();finish();
+}
+function finish(){
+  const stars=starsFor(hints,mistakes);
+  const r=loadRec();const t=todayStr();
+  r.todayCount=(r.todayDate===t?(r.todayCount||0):0)+1;r.todayDate=t;
+  r.total=(r.total||0)+1;
+  if(stars>(r.bestStars||0))r.bestStars=stars;
+  try{localStorage.setItem(KEY,JSON.stringify(r))}catch(e){}
+  showBest();
+  setTimeout(()=>{
+    $("game").classList.add("hidden");$("result").classList.remove("hidden");
+    $("stars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+    $("finalScore").textContent=size+" × "+size+" 완성!";
+    $("resultSub").textContent="힌트 "+hints+"번, 실수 "+mistakes+"번으로 완성하셨어요. 오늘 "+r.todayCount+"판, 모두 "+r.total+"판을 완성하셨습니다.";
+    [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3,"triangle",.2),i*150));
+    const box=$("confetti");box.innerHTML="";
+    for(let i=0;i<60;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";
+      p.style.background=["#6a6aff","#ffd93d","#4dabff","#2fbf71","#ff5a7a"][i%5];
+      p.style.animationDelay=Math.random()*.7+"s";box.appendChild(p)}
+    setTimeout(()=>box.innerHTML="",3600);
+  },700);
+  say("🎉 다 채우셨어요! 정말 대단하십니다!");
+}
+$("startBtn").onclick=start;$("againBtn").onclick=start;
+$("homeBtn").onclick=()=>{$("result").classList.add("hidden");$("home").classList.remove("hidden");showBest()};
+</script>
+</body>
+</html>
